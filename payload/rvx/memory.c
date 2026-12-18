@@ -98,6 +98,7 @@ static u32 block_cache_budget(u32 heap_total, u32 import_cost, u32 owner,
     release_import_orders((uint8_t *)owner);
     release_empty_extensions((uint8_t *)owner);
     release_record_index((uint8_t *)owner);
+    pager_page_orders((uint8_t *)owner);
     uint32_t free_after =
         RV_FIELD(*(void **)ADDR_MainHeap, MainHeap_free_bytes, uint32_t);
     import_cost = rvx_import_cost(import_cost, free_before, free_after);
@@ -421,6 +422,7 @@ void rvx_memory_bind(void)
     bind_all(read_ahead_hooks, 2);
     bind_all(pool_hooks, 2);
     rvx_pool_bind();
+    pager_bind();
     rvx_queue_bind();
     rvx_browse_bind();
     rvx_compare_bind();

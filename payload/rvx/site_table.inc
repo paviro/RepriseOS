@@ -267,3 +267,8 @@
     {0x9176bc7c, 0x08052f6c, 0xe92d4070, ENTRY, 0, 1, 0x0}, /* FixedPool_Allocate_entry */
     {0xf9d92f2d, 0x0803dfdc, 0xe92d4070, ENTRY, 0, 2, 0x0}, /* FixedPool_Free_entry */
     {0xdf6f8a79, 0x0803e06c, 0xe92d4010, ENTRY, 0, 1, 0x0}, /* FixedPool_Destroy_entry */
+    {0x78f101d2, 0x08052334, 0xe92d41f0, ENTRY, 0, 2, 0x0}, /* HeapBuffer_Grow_entry */
+    {0x2ec41f91, 0x080523c0, 0xe92d4070, ENTRY, 0, 2, 0x0}, /* HeapBuffer_Resize_entry */
+    {0x01b01271, 0x080dcb50, 0xe92d4070, ENTRY, 0, 2, 0x0}, /* Heap_FreeWithTag_entry */
+    {0xa49ac009, 0x0808a58c, 0xeb00440b, CALL, 0, 3, 0x0}, /* ITunesDB_TrackHeader_call */
+    {0x2e04eca8, 0x08039e70, 0xeb0010d9, CALL, 0, 1, 0x0}, /* Library_DestroyArtwork_call */

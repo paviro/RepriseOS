@@ -7,6 +7,16 @@
 
 int main(void)
 {
+    assert(!rvx_page_library(70000, 1));
+    assert(!rvx_page_library(100000, 0));
+    assert(rvx_page_library(70001, 1));
+    assert(rvx_page_library(100000, 1));
+    assert(rvx_page_span_fits(1024, 3, 1024, 4096));
+    assert(!rvx_page_span_fits(1025, 3, 1024, 4096));
+    assert(!rvx_page_span_fits(0, UINT32_MAX, 40, 4096));
+    assert(!rvx_page_span_fits(UINT32_MAX, 1, 1, 4096));
+    assert(!rvx_page_span_fits(0, 1, 0, 4096));
+
     uint32_t heap = 54316592u;
 
     assert(rvx_import_cost(512, 16, 144) == 384);

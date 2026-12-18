@@ -115,6 +115,23 @@ static inline void rvx_showcase_clamp(uint32_t budgets[RVX_SHOWCASES], uint32_t 
     }
 }
 
+/* Only enable the experimental pager for libraries beyond the largest
+ * playable baseline. The count comes from the decoded mhlt header. */
+static inline int rvx_page_library(uint32_t tracks, int flash)
+{
+    return flash && tracks > 70000;
+}
+
+static inline int rvx_page_span_fits(uint32_t used, uint32_t count, uint32_t slot,
+                                     uint32_t capacity)
+{
+    return slot && used <= capacity && count <= (capacity - used) / slot;
+}
+
+void rvx_pool_forget(const void *pool);
+void pager_bind(void);
+void pager_page_orders(uint8_t *owner);
+void pager_artwork_loaded(uint8_t *db);
 void rvx_pool_bind(void);
 void rvx_queue_bind(void);
 void rvx_browse_bind(void);

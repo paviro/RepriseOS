@@ -78,6 +78,9 @@ def build_trailer(source, directory, resident, prefix, jobs, defines=()):
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         objects = list(pool.map(compile_unit, sources))
 
+    run([prefix + "gcc", *FLAGS, "-c", source / "rvx/pager_arm.S", "-o", "pager_arm.o"], out)
+    objects.append("pager_arm.o")
+
     # Keep the fixed firmware addresses in local veneers so the compiler
     # can use normal relative calls within the loadable code.
     functions = [
@@ -118,6 +121,7 @@ def build_trailer(source, directory, resident, prefix, jobs, defines=()):
         "rvx_chains",
         "rvx_trailer",
         "cfw_rvx_running",
+        "cfw_pager_abort",
         "__payload_limit",
         "__payload_start",
     ]

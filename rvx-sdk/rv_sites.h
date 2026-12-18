@@ -271,3 +271,8 @@
 #define RV_SITE_FixedPool_Allocate_entry 0x9176bc7c
 #define RV_SITE_FixedPool_Free_entry 0xf9d92f2d
 #define RV_SITE_FixedPool_Destroy_entry 0xdf6f8a79
+#define RV_SITE_HeapBuffer_Grow_entry 0x78f101d2
+#define RV_SITE_HeapBuffer_Resize_entry 0x2ec41f91
+#define RV_SITE_Heap_FreeWithTag_entry 0x01b01271
+#define RV_SITE_ITunesDB_TrackHeader_call 0xa49ac009
+#define RV_SITE_Library_DestroyArtwork_call 0x2e04eca8

@@ -20,6 +20,18 @@ cfw_abort_entry:
 .global cfw_panic_entry
 .type cfw_panic_entry,%function
 cfw_panic_entry:
+    cmp r1, #4
+    bne panic_resume
+    ldr r2, =cfw_pager_abort
+    ldr r2, [r2]
+    cmp r2, #0
+    beq panic_resume
+    push {r0, r1, r4, lr}
+    blx r2
+    cmp r0, #1
+    pop {r0, r1, r4, lr}
+    bxeq lr
+panic_resume:
     /* Apple's vector wrapper supplies r0=register frame and r1=exception ID. */
     mrs r2, cpsr
     orr r3, r2, #0xc0
@@ -140,6 +152,9 @@ panic_halt:
 
 .section .bss.panic,"aw",%nobits
 .balign 8
+.global cfw_pager_abort
+cfw_pager_abort:
+    .word 0
 cfw_panic_entered:
     .space 4
 

@@ -18,6 +18,7 @@
  * image's DBID stays resolvable only if a track without an id needs it. */
 
 #include "internal.h"
+#include "memory.h"
 #include "osos.h"
 #include "../../rvx-sdk/rv_api.h"
 #include "../../rvx-sdk/rv_sites.h"
@@ -300,6 +301,8 @@ static u32 import(u32 db, u32 owner, u32 path, u32 a3, const void *next, u32 a4,
     active_db = (void *)db;
     u32 status = rvx_next(next, db, owner, path, a3, a4, a5);
     clear();
+    if (!status)
+        pager_artwork_loaded((uint8_t *)db);
     if (status || !duplicate_count) {
         forget_duplicates();
     } else {

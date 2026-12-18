@@ -79,7 +79,7 @@ static void hint_write(const uint8_t *pool, uint8_t *full_from, uint8_t *owner,
     cfw_rvx_unlock(cpsr);
 }
 
-static void rvx_pool_forget(const void *pool)
+void rvx_pool_forget(const void *pool)
 {
     uint32_t cpsr = cfw_rvx_lock();
     struct pool_hint *hint = hint_find(pool);
