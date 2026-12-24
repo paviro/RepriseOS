@@ -11,7 +11,7 @@ expected = 0xeb0119f6        # the word there; the core refuses a mismatch
 argc = 0                     # register arguments, at most 4; 0 for word
 ```
 
-Use a generated SITE_ name for the address and an ADDR_ name for the expected pointer in a vtable. Keep expected instruction words numeric. The packer resolves names from the SDK header and writes the same integer fields as before.
+The address takes a generated SITE_ name or a number, and the expected pointer of a vtable an ADDR_ name or a number. The names are preferred; a missing one can be added to [RepriseOS/reversing](firmware-symbols.md#adding-a-name). Expected instruction words stay numeric. The packer resolves names from the SDK header.
 
 Bind the n-th declared site as `RV_RAW_SITE(n)` in a hook declaration. `argc` is the number of Apple's register arguments the handler receives, from r0. Raw sites take register arguments only. [Hook sites](hook-sites.md) describes what each kind patches and where `next` arrives. To propose a shared site, see [Adding a named site](hook-sites.md#adding-a-named-site).
 
@@ -20,7 +20,7 @@ Bind the n-th declared site as `RV_RAW_SITE(n)` in a hook declaration. `argc` is
 | Binding a raw site checks |
 |---|
 | kind call, vtable or word; at most four register arguments, none for word |
-| a word-aligned address from `0x08000000` to below `0x08b3b1b0` |
+| a word-aligned address from `OSOS_RUNTIME_BASE` (0x08000000) to below `OSOS_NATIVE_HEAP_BASE` (0x08b3b1b0) |
 | an expected `BL` for a call site, and the expected word at the address |
 | an address apart from the named sites and the words the RepriseOS core patches itself |
 | an address free of other extensions' raw sites |

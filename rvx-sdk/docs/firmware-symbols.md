@@ -2,7 +2,17 @@
 
 `osos-2.0.5.h` and `osos-2.0.5.ld` name Apple's functions, data, hook sites, struct offsets and resources in OSOS 2.0.5. Both files are generated in [RepriseOS/reversing](https://github.com/RepriseOS/reversing). `reversing.lock` names the reversing commit they come from. The [eApp SDK](https://github.com/RepriseOS/eapp-sdk) carries the same header from the same commit.
 
-Use these names for every Apple address. An extension never writes a firmware address, offset or resource id as a number.
+Use the header names for Apple addresses, offsets and resource ids. Add missing names to reversing. Third-party extensions can also bind raw addresses.
+
+## Checking code
+
+`names.py` comes from reversing with the header and lists Apple values written as numbers:
+
+```sh
+python3 rvx-sdk/names.py --header rvx-sdk/osos-2.0.5.h path/to/extension
+```
+
+The [reversing symbols guide](https://github.com/RepriseOS/reversing/blob/main/docs/symbols.md#checking-code) lists what it reports and how an allow file exempts vendored code. Use `--warn` to list findings without failing the build.
 
 ## Adding a name
 

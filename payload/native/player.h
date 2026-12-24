@@ -5,7 +5,7 @@
 static inline int osos_list_view_row(void *view)
 {
     typedef int (*fn)(void *);
-    return ((fn)osos_method(view, 0x168))(view);
+    return ((fn)osos_method(view, 0x168 /* raw: list view row */))(view);
 }
 
 #endif

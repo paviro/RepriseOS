@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Keep the firmware header and linker script in step with RepriseOS/reversing.
+"""Keep the firmware header, linker script and checker in step with RepriseOS/reversing.
 
 The lock file names the reversing repository, the pinned commit and the files to
 copy, with paths in the SDK relative to the lock file:
@@ -7,7 +7,7 @@ copy, with paths in the SDK relative to the lock file:
     {
       "repository": "https://github.com/RepriseOS/reversing.git",
       "commit": "<40 hex digits>",
-      "files": {"symbols/osos-2.0.5.h": "osos-2.0.5.h"}
+      "files": {"symbols/osos-2.0.5.h": "osos-2.0.5.h", "tools/names.py": "names.py"}
     }
 
 The same script runs in RepriseOS/repriseos and RepriseOS/eapp-sdk.
@@ -42,9 +42,13 @@ def load(lock):
         raise SystemExit(f"{lock}: commit must be 40 hex digits")
     files = data.get("files")
     expected = (
-        {PAIRED[0]: "osos-2.0.5.h", PAIRED[1]: "osos-2.0.5.ld"}
+        {
+            HEADER_FILE: "osos-2.0.5.h",
+            LINKER_FILE: "osos-2.0.5.ld",
+            CHECKER_FILE: "names.py",
+        }
         if lock.parent.name == "rvx-sdk"
-        else {PAIRED[0]: "firmware/osos-2.0.5.h"}
+        else {HEADER_FILE: "firmware/osos-2.0.5.h", CHECKER_FILE: "firmware/names.py"}
     )
     if files != expected:
         raise SystemExit(f"{lock}: files must map reversing paths to SDK paths")
@@ -83,6 +87,8 @@ def names(path, content):
 
 
 def summary(path, old, new):
+    if not path.endswith((".h", ".ld")):
+        return [f"{path}: {'unchanged' if old == new else 'changed'}"]
     before, after = names(path, old), names(path, new)
     added = sorted(after.keys() - before.keys())
     removed = sorted(before.keys() - after.keys())
@@ -142,7 +148,9 @@ def update(lock, revision, source):
     report = [f"RepriseOS/reversing@{commit}"]
     for path, target in data["files"].items():
         target = lock.parent / target
-        report += summary(path, target.read_bytes(), files[path])
+        report += summary(
+            path, target.read_bytes() if target.exists() else b"", files[path]
+        )
         target.write_bytes(files[path])
     data["commit"] = commit
     lock.write_text(json.dumps(data, indent=2) + "\n")
@@ -193,8 +201,11 @@ def following(lock, other, source):
     return 0
 
 
-# Generated files of both SDKs, so both select the same revisions.
-PAIRED = ("symbols/osos-2.0.5.h", "symbols/osos-2.0.5.ld")
+HEADER_FILE = "symbols/osos-2.0.5.h"
+LINKER_FILE = "symbols/osos-2.0.5.ld"
+CHECKER_FILE = "tools/names.py"
+# Files of both SDKs, so both select the same revisions.
+PAIRED = (HEADER_FILE, LINKER_FILE, CHECKER_FILE)
 
 
 def main():

@@ -352,7 +352,7 @@ pub(crate) mod encode {
         b[0..4].copy_from_slice(b"RVUD");
         b[4..6].copy_from_slice(&PROTOCOL_VERSION.to_le_bytes());
         b[16..20].copy_from_slice(&max_transfer.to_le_bytes());
-        b[20..24].copy_from_slice(&0x3890_0000u32.to_le_bytes());
+        b[20..24].copy_from_slice(&0x3890_0000u32.to_le_bytes()); // raw: test packet
         b[48..52].copy_from_slice(&1_000_000u32.to_le_bytes());
         b
     }

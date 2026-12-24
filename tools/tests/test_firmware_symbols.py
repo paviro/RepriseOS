@@ -15,6 +15,7 @@ import firmware_symbols
 
 HEADER = "symbols/osos-2.0.5.h"
 LINKER = "symbols/osos-2.0.5.ld"
+CHECKER = "tools/names.py"
 
 
 class FirmwareSymbolsTests(unittest.TestCase):
@@ -24,6 +25,7 @@ class FirmwareSymbolsTests(unittest.TestCase):
         self.root = Path(directory.name)
         self.source = self.root / "reversing"
         (self.source / "symbols").mkdir(parents=True)
+        (self.source / "tools").mkdir()
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
@@ -42,21 +44,27 @@ class FirmwareSymbolsTests(unittest.TestCase):
                 {
                     "repository": "https://github.com/RepriseOS/reversing.git",
                     "commit": self.commits[0],
-                    "files": {HEADER: "osos-2.0.5.h", LINKER: "osos-2.0.5.ld"},
+                    "files": {
+                        HEADER: "osos-2.0.5.h",
+                        LINKER: "osos-2.0.5.ld",
+                        CHECKER: "names.py",
+                    },
                 }
             )
         )
         (self.sdk / "osos-2.0.5.h").write_text("#define ADDR_A 0x08000000\n")
         (self.sdk / "osos-2.0.5.ld").write_text("A = 0x08000000;\n")
+        (self.sdk / "names.py").write_text("# checker 1\n")
 
     def git(self, *args):
         return subprocess.check_output(
             ["git", "-C", str(self.source), *args], text=True
         ).strip()
 
-    def commit(self, header, linker, other=None):
+    def commit(self, header, linker, other=None, checker="# checker 1\n"):
         (self.source / HEADER).write_text(header)
         (self.source / LINKER).write_text(linker)
+        (self.source / CHECKER).write_text(checker)
         if other:
             (self.source / "README").write_text(other)
         self.git("add", "-A")
@@ -119,11 +127,15 @@ class FirmwareSymbolsTests(unittest.TestCase):
         self.lock = self.root / "reversing.lock"
         (self.root / "firmware").mkdir()
         (self.root / "firmware/osos-2.0.5.h").write_text("#define ADDR_B 0x08000004\n")
+        (self.root / "firmware/names.py").write_text("# checker 1\n")
         self.lock.write_text(
             json.dumps(
                 {
                     "repository": "https://github.com/RepriseOS/reversing.git",
-                    "files": {HEADER: "firmware/osos-2.0.5.h"},
+                    "files": {
+                        HEADER: "firmware/osos-2.0.5.h",
+                        CHECKER: "firmware/names.py",
+                    },
                     "commit": self.commits[3],
                 }
             )
@@ -132,6 +144,17 @@ class FirmwareSymbolsTests(unittest.TestCase):
         self.assertEqual(self.run_tool("next")[1].strip(), commit)
         self.run_tool("update", "--revision", commit)
         self.assertEqual(self.run_tool("check")[0], 0)
+
+    def test_checker_change_moves_both_sdks(self):
+        self.run_tool("update", "--revision", self.commits[3])
+        (self.sdk / "names.py").unlink()
+        commit = self.commit(
+            "#define ADDR_B 0x08000004\n", "B = 0x08000004;\n", checker="# checker 2\n"
+        )
+        self.assertEqual(self.run_tool("next")[1].strip(), commit)
+        output = self.run_tool("update", "--revision", commit)[1]
+        self.assertIn("tools/names.py: changed", output)
+        self.assertEqual((self.sdk / "names.py").read_text(), "# checker 2\n")
 
     def test_next_ignores_an_other_sdk_behind(self):
         self.run_tool("update", "--revision", self.commits[3])

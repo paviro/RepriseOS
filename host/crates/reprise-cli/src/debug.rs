@@ -1049,11 +1049,11 @@ mod tests {
 
     #[test]
     fn commands_parse_positionals_and_their_own_options() {
-        let peek = parse_line("peek 0x08001000 64 --out dump.bin --device 1:2").unwrap();
+        let peek = parse_line("peek 0x08001000 64 --out dump.bin --device 1:2").unwrap(); // raw: synthetic address
         assert_eq!(
             peek.action,
             Action::Peek {
-                at: Location::Address(0x0800_1000),
+                at: Location::Address(0x0800_1000), // raw: synthetic address
                 length: 64,
                 out: Some("dump.bin".into()),
             }
@@ -1198,26 +1198,26 @@ mod tests {
     #[test]
     fn symbols_resolve_names_and_attribute_addresses() {
         let symbols = parse_symbols(
-            "/* SPDX-License-Identifier: GPL-3.0-only */\nB_Function = 0x08002000;\nA_Function = 0x08001000;\n",
+            "/* SPDX-License-Identifier: GPL-3.0-only */\nB_Function = 0x08002000;\nA_Function = 0x08001000;\n", // raw: synthetic address
         )
         .unwrap();
         assert_eq!(
             resolve(&Location::Symbol("B_Function".into()), &symbols).unwrap(),
-            0x0800_2000
+            0x0800_2000 // raw: synthetic address
         );
         assert!(resolve(&Location::Symbol("C".into()), &symbols).is_err());
-        assert_eq!(function_name(0x0800_1ffe, &symbols), "A_Function");
-        assert_eq!(function_name(0x0800_2000, &symbols), "B_Function");
-        assert_eq!(function_name(0x0800_0ffc, &symbols), "0x08000ffc");
+        assert_eq!(function_name(0x0800_1ffe, &symbols), "A_Function"); // raw: synthetic address
+        assert_eq!(function_name(0x0800_2000, &symbols), "B_Function"); // raw: synthetic address
+        assert_eq!(function_name(0x0800_0ffc, &symbols), "0x08000ffc"); // raw: synthetic address
         assert!(parse_symbols("A = nowhere;").is_err());
 
         let sample = |pc, lr| Sample { pc, lr, time: 0 };
         let functions = profile(
             &[
-                sample(0x0800_2004, 0x0800_1010),
-                sample(0x0800_2008, 0x0800_1010),
-                sample(0x0800_2008, 0x0800_0100),
-                sample(0x0800_1004, 0x0800_2010),
+                sample(0x0800_2004, 0x0800_1010), // raw: synthetic address
+                sample(0x0800_2008, 0x0800_1010), // raw: synthetic address
+                sample(0x0800_2008, 0x0800_0100), // raw: synthetic address
+                sample(0x0800_1004, 0x0800_2010), // raw: synthetic address
             ],
             &symbols,
         );
@@ -1231,7 +1231,7 @@ mod tests {
                     samples: 2
                 },
                 Caller {
-                    name: "0x08000100".into(),
+                    name: "0x08000100".into(), // raw: synthetic address
                     samples: 1
                 },
             ]
@@ -1242,7 +1242,7 @@ mod tests {
     #[test]
     fn hexdump_pads_the_last_line() {
         assert_eq!(
-            hexdump(0x0800_0000, b"iPod\x00\x01"),
+            hexdump(0x0800_0000, b"iPod\x00\x01"), // raw: synthetic address
             format!(
                 "08000000  69 50 6f 64 00 01{}  |iPod..|\n",
                 " ".repeat(10 * 3)

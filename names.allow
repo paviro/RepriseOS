@@ -1,0 +1,26 @@
+# Firmware fixtures and synthetic addresses
+patching/tests
+tools/tests
+host/crates/*/src/tests.rs
+host/crates/*/src/*/tests.rs
+
+# Generated hook IDs and debug symbols
+rvx-sdk/rv_sites.h
+host/crates/reprise-device/src/debug/symbols.rs
+
+# BootROM, USB helper and boot system information
+host/crates/reprise-device/src/dfu.rs
+host/crates/reprise-device/src/payload.rs
+host/crates/reprise-device/src/upload.rs
+host/crates/reprise-device/src/upload/protocol.rs
+host/crates/reprise-bundle/src/assembly.rs
+0x2201f800 # BootROM copy boundary
+
+# Addresses pending firmware names
+0x080da1ac # TrackData_FindSongByPath
+0x082a16a0 # USB HID transport slot target
+0x3c800000 # panic halt
+0x38200100 # DMAC0 channels
+0x3cf000c4 # LCD panel selection
+0x0dad0bdd # language endonyms, first
+0x0dad0bf2 # language endonyms, end

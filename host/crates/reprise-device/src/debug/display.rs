@@ -402,7 +402,7 @@ mod tests {
             (VIDEO_PLANE0, 0x1000),
             (VIDEO_PLANE1, 0x2000),
             (VIDEO_PLANE3, 0x3000),
-            (VIDEO_SCALE, 0x10001000),
+            (VIDEO_SCALE, 0x10001000), // raw: test scale
             (VIDEO_SIZE, (4 << 16) | 2),
         ] {
             put(&mut r, at, value);
@@ -465,7 +465,7 @@ mod tests {
         put(&mut r, VIDEO_SOURCE_START, (2 << 16) | 2);
         put(&mut r, VIDEO_SOURCE_END, (6 << 16) | 4);
         put(&mut r, VIDEO_STRIDES, 8 | (4 << 16));
-        put(&mut r, VIDEO_SCALE, 0x08000800);
+        put(&mut r, VIDEO_SCALE, 0x08000800); // raw: test scale
         put(&mut r, VIDEO_SIZE, (8 << 16) | 4);
         put(&mut r, VIDEO_POSITION, 0xffffffff);
         let rgb = composite(&r, |address, n| {
